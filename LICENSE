@@ -1,0 +1,79 @@
+Jarvis Personal Use Licence, version 1.0
+
+Copyright (c) 2026 Skidzy32. All rights reserved, except as granted below.
+
+This licence applies to Jarvis version 5.8.0 and later (the "Software"),
+including its source code, documentation and images, as published by the
+copyright holder.
+
+1. What you may do
+
+   (a) Personal use. You may download, install, run, study and modify the
+       Software for your own personal, non-commercial use.
+
+   (b) Evaluation. Anyone, including a business or other organisation, may
+       install and run the Software for up to 30 days solely to evaluate it,
+       not in production and not to provide services to others.
+
+   (c) Non-commercial sharing. You may share complete, unmodified copies of
+       an official release free of charge, provided this licence and all
+       copyright notices stay with them.
+
+   (d) Contributions. You may share modifications with the copyright holder
+       (for example as a fork or pull request on the official repository)
+       to propose them for inclusion.
+
+2. What you may not do without the copyright holder's written permission
+
+   (a) Use the Software, or any part of it, for commercial purposes,
+       including in or for a business, beyond the evaluation in 1(b).
+   (b) Sell, rent, license, sublicense or otherwise distribute the Software
+       or a modified version for payment or other commercial advantage,
+       including as part of another product or a hosted service.
+   (c) Distribute modified versions, except as allowed in 1(d).
+   (d) Remove or change this licence or any copyright notice.
+
+3. Third-party components
+
+   Components by other authors keep their own licences, which this licence
+   does not change. They include three.js and 3d-force-graph (MIT), MediaPipe
+   Tasks Vision (Apache License 2.0), each loaded at run time from public
+   content delivery networks, and Python (Python Software Foundation Licence),
+   which the Windows installer may install. Optional tools the Software can
+   work with, such as Graphify, Ollama and Tailscale, are not included and
+   are governed by their own terms.
+
+4. Earlier versions
+
+   Versions of Jarvis up to and including 5.0.0 were distributed under the
+   MIT License. Anyone who received those versions keeps the rights the MIT
+   License gave them for those versions. This licence does not apply to them,
+   and the MIT License does not apply to version 5.8.0 or later.
+
+5. Contributions you send
+
+   If you send a contribution, you confirm you have the right to do so and you
+   grant the copyright holder a perpetual, worldwide, royalty-free licence to
+   use, modify and distribute it as part of the Software under any terms.
+
+6. Ending this licence
+
+   Your rights under this licence end automatically if you break its terms.
+   If you stop the breach within 30 days of becoming aware of it, your rights
+   are restored, unless the copyright holder has already told you in writing
+   that they have ended.
+
+7. No warranty
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL
+   THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+   WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
+   OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE, TO THE EXTENT PERMITTED BY LAW.
+
+8. Commercial licences and questions
+
+   For commercial use or any permission not given here, contact the copyright
+   holder through the official repository: https://github.com/Skidzy32/Jarvis

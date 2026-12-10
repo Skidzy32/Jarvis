@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Phone &amp; devices</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0b1020; color: #e8ecf6; font: 15px/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 16px; color: #9aa6c2; margin: 28px 0 8px; }
+  .muted { color: #9aa6c2; } .ok { color: #4ade80; } .warn { color: #ffb84d; } .err { color: #ff6b6b; }
+  .card { background: #121a30; border: 1px solid #26324f; border-radius: 12px; padding: 14px 16px; margin: 10px 0; }
+  button { font: inherit; color: inherit; background: #18223d; border: 1px solid #26324f; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  button.primary { background: #5ad1ff; color: #04121c; border: none; font-weight: 700; }
+  input { font: inherit; color: inherit; background: #0b1020; border: 1px solid #26324f; border-radius: 8px; padding: 8px 10px; }
+  .code { font: 700 40px/1.2 ui-monospace, Consolas, monospace; letter-spacing: .12em; color: #ffb84d; margin: 8px 0; }
+  table { width: 100%; border-collapse: collapse; } td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid #26324f; vertical-align: top; }
+  th { color: #9aa6c2; font-weight: 600; } code { background: #18223d; padding: 1px 5px; border-radius: 4px; }
+  ol li { margin: 6px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Phone &amp; devices</h1>
+  <p class="muted">Jarvis Mobile: chat, capture, tasks and notes on your phone, through a private, encrypted connection to this PC. Captures work offline and sync when your PC is reachable.</p>
+
+  <h2>Remote access</h2>
+  <div class="card" id="remote">Checking…</div>
+
+  <h2>Pair a phone</h2>
+  <div class="card">
+    <p>Open Jarvis Mobile on the phone (the address is under <b>Remote access</b>), then make a code here and type it on the phone. A code works once, for 10 minutes.</p>
+    <p><label>Phone's name (optional) <input id="name" maxlength="40" placeholder="My phone"></label>
+      <button class="primary" id="make">Make a pairing code</button></p>
+    <div id="code-box" hidden>
+      <div class="code" id="code"></div>
+      <div class="muted" id="code-left"></div>
+    </div>
+  </div>
+
+  <h2>Paired devices</h2>
+  <div class="card"><table><thead><tr><th>Device</th><th>Status</th><th>Last seen</th><th></th></tr></thead><tbody id="devs"></tbody></table></div>
+  <p class="muted">Revoking signs a device out for good. Anything still waiting on that phone stays on the phone and syncs if it is paired again.</p>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const post = (p, b) => fetch(p, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(b || {})}).then(r => r.json());
+const fmt = iso => iso ? new Date(iso).toLocaleString(undefined, {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}) : "";
+function esc(s) { const d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
+
+function load() {
+  fetch("/devices", {cache: "no-store"}).then(r => r.json()).then(j => {
+    const r = j.remote;
+    $("remote").innerHTML = r.enabled
+      ? (r.running ? `<b class="ok">On</b> — listening on <code>127.0.0.1:${r.port}</code> for Tailscale Serve. Your phone's address is your PC's Tailscale name, e.g. <code>https://&lt;pc-name&gt;.&lt;tailnet&gt;.ts.net/m/</code>.`
+                   : `<b class="err">Switched on but not running</b>: ${esc(r.error || "restart Jarvis")}.`)
+      : `<b class="warn">Off.</b> Jarvis isn't reachable from your phone yet. To turn it on: add <code>"remote_access": {"enabled": true}</code> to <code>config.json</code>, restart Jarvis, and set up Tailscale Serve (see <code>HOW TO START.txt</code>). Pairing codes can still be made, but the phone can't reach this PC until then.`;
+    const tb = $("devs");
+    tb.innerHTML = j.devices.length ? "" : `<tr><td colspan="4" class="muted">No devices paired yet.</td></tr>`;
+    j.devices.forEach(d => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${esc(d.name)}<div class="muted">${esc((d.user_agent || "").slice(0, 70))}</div></td>
+        <td class="${d.status === "active" ? "ok" : "muted"}">${esc(d.status)}</td><td>${esc(fmt(d.last_seen))}<div class="muted">${esc(d.last_ip)}</div></td><td></td>`;
+      if (d.status === "active") {
+        const b = document.createElement("button"); b.textContent = "Revoke";
+        b.onclick = () => { if (confirm(`Sign ${d.name} out of Jarvis for good?`)) post("/devices/revoke", {id: d.id}).then(load); };
+        tr.lastElementChild.appendChild(b);
+      }
+      tb.appendChild(tr);
+    });
+  }).catch(() => { $("remote").textContent = "Couldn't reach Jarvis."; });
+}
+
+let timer = null;
+$("make").onclick = () => post("/devices/pair-code", {name: $("name").value}).then(j => {
+  if (!j.ok) { alert(j.error); return; }
+  $("code").textContent = j.code.slice(0, 4) + "-" + j.code.slice(4);
+  $("code-box").hidden = false;
+  const end = Date.parse(j.expires);
+  clearInterval(timer);
+  timer = setInterval(() => {
+    const s = Math.round((end - Date.now()) / 1000);
+    if (s <= 0) { clearInterval(timer); $("code").textContent = "expired"; $("code-left").textContent = "Make a new one."; return; }
+    $("code-left").textContent = `Valid for ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} more. Used once, then it stops working.`;
+  }, 1000);
+  setTimeout(load, 1500);
+});
+load();
+setInterval(load, 15000);
+</script>
+</body>
+</html>

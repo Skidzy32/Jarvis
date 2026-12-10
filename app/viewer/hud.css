@@ -1,0 +1,28 @@
+/* hud.css -- the J.A.R.V.I.S. emblem, shared by the notes page and the knowledge-map page. */
+/* 3.10.0: the J.A.R.V.I.S. emblem (arc-reactor style) and the model badge */
+#hud { position: fixed; right: 28px; top: 50%; transform: translateY(-50%); width: 190px; z-index: 4;
+       display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
+       --c: #5fe3ff; --spd: 1; font-family: ui-monospace, Consolas, monospace; }
+#hud svg { width: 190px; height: 190px; overflow: visible; filter: drop-shadow(0 0 6px rgba(95,227,255,0.45)); }
+#hud .spin { transform-box: fill-box; transform-origin: center; animation: hudspin calc(var(--d) / var(--spd)) linear infinite; }
+#hud .rev { animation-direction: reverse; }
+@keyframes hudspin { to { transform: rotate(360deg); } }
+#hud .core { transform-box: fill-box; transform-origin: center; }
+#hud.listening .core, #hud.speaking .core { animation: hudpulse 0.9s ease-in-out infinite; }
+@keyframes hudpulse { 50% { transform: scale(1.12); opacity: 0.85; } }
+#hud.thinking { --spd: 3.2; }
+#hud.listening { --spd: 1.8; }
+#hud.speaking { --spd: 2.2; }
+#hud .title { font-size: 10.5px; letter-spacing: 0.22em; fill: #dff8ff; font-weight: 700; }
+#hud-state { font-size: 11px; letter-spacing: 0.3em; color: var(--c); text-shadow: 0 0 8px rgba(95,227,255,0.6); }
+#hud.thinking #hud-state { color: #ffc861; text-shadow: 0 0 8px rgba(255,200,97,0.6); }
+#hud-model { font-size: 10.5px; letter-spacing: 0.12em; color: #cfe9ff; border: 1px solid rgba(95,227,255,0.45);
+             border-radius: 12px; padding: 3px 10px; background: rgba(95,227,255,0.07); max-width: 180px;
+             overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: uppercase; }
+@media (max-width: 560px) { #hud { display: none; } }   /* phones: no room; the model shows in the chip top-left */
+@media (max-width: 900px) {
+  #hud { top: 72px; right: 12px; transform: none; width: 92px; gap: 4px; }
+  #hud svg { width: 92px; height: 92px; }
+  #hud-state { font-size: 9px; letter-spacing: 0.18em; }
+  #hud-model { font-size: 9px; max-width: 92px; padding: 2px 6px; }
+}

@@ -1,0 +1,67 @@
+/* maps.css -- a knowledge map in the Jarvis page (/?map=<dataset>, maps.js).
+   Everything here exists only in the map view; the notes view is untouched.
+   Placed around the page's own furniture: top-left stack (count, AI bar,
+   overview, chips), INBOX/LOOPS top-right, the emblem right, the chat bar
+   bottom-centre. */
+.map-glass { background: rgba(8,11,22,0.72); border: 1px solid rgba(159,211,255,0.16); border-radius: 12px;
+             backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.map-chip, #map-bar select, #map-find { font: inherit; font-size: 11px; letter-spacing: 0.08em; padding: 3px 10px; border-radius: 10px;
+            color: #cfe8ff; border: 1px solid rgba(159,211,255,0.32); background: rgba(10,16,32,0.75); text-decoration: none; cursor: pointer; }
+.map-chip:hover, #map-bar select:hover { background: rgba(159,211,255,0.16); }
+.map-chip:disabled { opacity: 0.5; cursor: default; }
+#map-bar select option { background: #0b1020; }
+#map-bar { position: absolute; top: 154px; left: 20px; z-index: 6; display: flex; flex-direction: column; gap: 6px;
+           max-width: calc(100vw - 40px); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+#map-bar .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+#map-find { cursor: text; width: 180px; letter-spacing: 0.02em; }
+#map-find::placeholder { color: #6f86ad; }
+#map-note { font-size: 11px; color: #ffb0b0; min-height: 0; }
+#map-note.ok { color: #9fe0c0; }
+#map-legend { position: absolute; left: 20px; bottom: 22px; z-index: 5; padding: 10px 12px; width: 260px;
+              max-height: 38vh; overflow-y: auto; font-size: 12px; color: #e8e8f0; box-sizing: border-box; }
+#map-legend h4, #map-panel h4 { margin: 0 0 6px; font-size: 10px; letter-spacing: 0.22em; color: #7f93b8; font-weight: 600; }
+#map-legend .sys { display: flex; align-items: center; gap: 8px; padding: 3px 4px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+#map-legend .sys span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; }
+#map-legend .sys:hover, #map-legend .sys.on { background: rgba(159,211,255,0.1); }
+.map-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 8px currentColor; background: currentColor; display: inline-block; }
+#map-legend .n { margin-left: auto; color: #7f93b8; font-variant-numeric: tabular-nums; }
+#map-legend .more { color: #6f86ad; padding: 4px 4px 0; }
+#map-panel { position: absolute; top: 78px; right: 20px; z-index: 5; width: min(340px, calc(100vw - 40px)); max-height: calc(100vh - 200px);
+             overflow-y: auto; padding: 14px 16px; display: none; font-size: 13px; line-height: 1.5; color: #e8e8f0; box-sizing: border-box; }
+#map-panel .title { font-size: 16px; color: #fff; font-weight: 600; margin: 2px 0 4px; word-break: break-word; }
+#map-panel .sub { display: flex; align-items: center; gap: 7px; color: #a9b8d6; font-size: 12px; margin-bottom: 8px; }
+#map-panel .where { font-family: Consolas, "Cascadia Mono", monospace; font-size: 11.5px; color: #9fb8d0; margin-bottom: 10px; word-break: break-all; }
+#map-panel .rel { display: flex; gap: 8px; padding: 2px 0; font-size: 12px; }
+#map-panel .rel .r { color: #7f93b8; min-width: 82px; }
+#map-panel .rel a { color: #cfe8ff; text-decoration: none; cursor: pointer; }
+#map-panel .rel a:hover { text-decoration: underline; }
+#map-panel .inf { color: #8a7fb8; font-size: 10px; letter-spacing: 0.08em; }
+#map-panel .close { position: absolute; top: 10px; right: 12px; background: none; border: 0; color: #889; font-size: 18px; cursor: pointer; }
+#map-system { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 6; display: none; gap: 12px; align-items: center;
+              padding: 6px 14px; font-size: 13px; white-space: nowrap; max-width: calc(100vw - 40px); color: #e8e8f0; }
+#map-system .name { color: #fff; font-weight: 600; letter-spacing: 0.04em; overflow: hidden; text-overflow: ellipsis; }
+#map-system .meta { color: #8fa3c8; font-size: 12px; }
+#map-hint { position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); z-index: 4; font-size: 10.5px; letter-spacing: 0.12em;
+            color: rgba(207,232,255,0.55); pointer-events: none; white-space: nowrap; }
+#map-empty { position: fixed; left: 50%; top: 42%; transform: translate(-50%,-50%); z-index: 5; max-width: min(520px, calc(100vw - 32px));
+             text-align: center; color: #9fb8d0; line-height: 1.6; display: none; pointer-events: none; }
+#map-empty code { background: rgba(95,184,255,0.12); padding: 2px 6px; border-radius: 4px; color: #bfeaff; }
+#star-menu .map-info { padding: 6px 12px 4px; font-size: 11px; color: #7f8bb0; max-width: 240px; line-height: 1.4; }
+/* the map's own hint replaces the 3D library's line at the very bottom */
+.map-view .scene-nav-info { display: none; }
+#map-sources { position: absolute; z-index: 30; min-width: 240px; padding: 10px 12px; display: none; font-size: 12px; color: #cfe8ff; }
+#map-sources h4 { margin: 0 0 6px; font-size: 10px; letter-spacing: 0.14em; color: #8fb3d9; }
+#map-sources label { display: flex; gap: 8px; align-items: center; padding: 3px 0; cursor: pointer; }
+#map-sources label .n { margin-left: auto; opacity: 0.6; font-size: 11px; }
+#map-sources label .ro { opacity: 0.6; font-size: 10px; letter-spacing: 0.08em; }
+#map-sources .row { display: flex; gap: 6px; justify-content: flex-end; margin-top: 8px; }
+/* narrower windows: the legend moves up under the map bar, clear of the chat (bottom-centre) */
+@media (max-width: 1340px) {
+  #map-legend { bottom: auto; top: 232px; width: 220px; max-height: calc(100vh - 232px - 280px); }
+}
+@media (max-width: 900px) {
+  #map-legend { display: none; }
+  #map-hint { display: none; }
+  #map-find { width: 140px; }
+}
+#map-panel .doc { white-space: pre-wrap; max-height: 46vh; overflow-y: auto; font-size: 12px; line-height: 1.45; color: #dfe7f5; margin: 4px 0 8px; }

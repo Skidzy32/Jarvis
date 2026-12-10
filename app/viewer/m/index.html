@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jarvis">
+<meta name="referrer" content="no-referrer">
+<title>Jarvis</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot" aria-hidden="true"></span>Jarvis</div>
+  <div class="top-acts">
+    <button id="conn" class="conn" type="button" aria-live="polite">Checking…</button>
+    <button id="open-settings" class="iconbtn" type="button" aria-label="Settings" title="Settings">&#9881;</button>
+  </div>
+</header>
+<div id="update-bar" class="update-bar" role="status" hidden>A new version of Jarvis is ready. <button id="update-now" type="button" class="primary">Update now</button></div>
+
+<main id="main">
+  <!-- pairing -->
+  <section id="v-pair" class="view" hidden>
+    <h1>Pair this phone</h1>
+    <p class="muted">On your PC, open Jarvis &rsaquo; Settings &rsaquo; <b>Phone &amp; devices</b> and press <b>Make a pairing code</b>. Type it here. The code works once, for 10 minutes.</p>
+    <form id="pair-form" autocomplete="off">
+      <label>Pairing code<input id="pair-code" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="ABCD-2345" required></label>
+      <label>Name for this phone<input id="pair-name" maxlength="40" placeholder="My phone"></label>
+      <button class="primary" type="submit">Pair</button>
+    </form>
+    <p id="pair-msg" class="msg" role="status"></p>
+    <p class="muted small">On iPhone: add Jarvis to your Home Screen first (Share &rsaquo; Add to Home Screen) and pair from the Home Screen app &mdash; it keeps its own sign-in, separate from Safari.</p>
+    <p class="muted small">You can still capture notes while this phone isn't paired; they wait here and go to Jarvis once it is.</p>
+    <button id="pair-skip" class="link" type="button">Capture without pairing for now</button>
+  </section>
+
+  <!-- capture -->
+  <section id="v-capture" class="view" hidden>
+    <div class="chips" id="types" role="radiogroup" aria-label="What is it?"></div>
+    <textarea id="cap-text" rows="6" placeholder="What's on your mind?" aria-label="Text"></textarea>
+    <div class="row" id="cap-due-row" hidden>
+      <label class="grow">Due date<input id="cap-due" type="date"></label>
+    </div>
+    <div class="row" id="cap-proj-row" hidden>
+      <label class="grow">Project<select id="cap-proj"><option value="">(none)</option></select></label>
+    </div>
+    <p class="small muted">Private: saved on this iPhone first, then filed on your PC without any cloud AI reading it.</p>
+    <button id="cap-save" class="primary big" type="button">Save</button>
+    <p id="cap-msg" class="msg" role="status"></p>
+
+    <h2>Waiting to reach your PC <span id="wait-count" class="badge">0</span></h2>
+    <p class="warn small" id="phone-warning">Saved on this iPhone only until it syncs. Clearing Safari's website data, iOS
+      freeing space, losing the phone or removing the app from the Home Screen would lose anything still waiting.
+      Keep a copy of anything important:</p>
+    <div class="row export-row" id="export-row"><button type="button" class="ghost grow js-copy">Copy waiting entries</button>
+      <button type="button" class="ghost grow js-export">Save as a file</button></div>
+    <article id="export-view" class="sheet" hidden></article>
+    <ul id="pending" class="list"></ul>
+    <h2>Recently sent to Jarvis</h2>
+    <ul id="sent" class="list"></ul>
+  </section>
+
+  <!-- chat -->
+  <section id="v-chat" class="view" hidden>
+    <div class="chatbar">
+      <div class="seg" role="radiogroup" aria-label="Which AI">
+        <button type="button" data-mode="local" role="radio">Local (PC)</button>
+        <button type="button" data-mode="cloud" role="radio">Cloud</button>
+      </div>
+      <button id="chat-new" type="button" class="ghost">New</button>
+      <button id="chat-list" type="button" class="ghost">Chats</button>
+    </div>
+    <div id="chat-mode-note" class="small muted"></div>
+    <div id="chat-title" class="small"></div>
+    <div id="chat-log" class="chatlog" aria-live="polite"></div>
+    <div id="chat-convs" class="sheet" hidden>
+      <div class="row"><input id="conv-q" type="search" placeholder="Search saved conversations" class="grow"><button id="conv-close" class="ghost" type="button">Close</button></div>
+      <ul id="conv-list" class="list"></ul>
+    </div>
+    <form id="chat-form" class="composer" autocomplete="off">
+      <textarea id="chat-text" rows="1" placeholder="Message Jarvis" aria-label="Message"></textarea>
+      <button class="primary" type="submit" id="chat-send">Send</button>
+    </form>
+  </section>
+
+  <!-- tasks -->
+  <section id="v-tasks" class="view" hidden>
+    <h1>Tasks &amp; reminders</h1>
+    <div class="tiles">
+      <button id="open-improve" class="tile" type="button"><span class="tile-ico" aria-hidden="true">&#128161;</span>Jarvis Improvements<span id="imp-tile-badge" class="tab-badge inline" hidden></span></button>
+      <button id="open-settings2" class="tile" type="button"><span class="tile-ico" aria-hidden="true">&#9881;</span>Settings</button>
+    </div>
+    <div id="tasks-phone"></div>
+    <div id="tasks-list"></div>
+    <h2>Projects</h2>
+    <ul id="proj-list" class="list"></ul>
+  </section>
+
+  <!-- Jarvis Improvements: requests, bugs and suggestions (records only; nothing runs by itself) -->
+  <section id="v-improve" class="view" hidden>
+    <div class="row head"><button type="button" class="ghost js-back" aria-label="Back">&lsaquo; Back</button><h1 class="grow">Jarvis Improvements</h1></div>
+    <p class="small muted">Feature requests, bugs and ideas for Jarvis. They're saved on your PC for you to review; submitting one never changes Jarvis by itself.</p>
+    <form id="imp-form" autocomplete="off" novalidate>
+      <div class="chips" id="imp-kinds" role="radiogroup" aria-label="What is it?"></div>
+      <label>Title<input id="imp-title" maxlength="120" placeholder="A short summary"></label>
+      <label>Description<textarea id="imp-desc" rows="5" maxlength="4000" placeholder="What should happen, what happens now, why it matters…"></textarea></label>
+      <button id="imp-send" class="primary big" type="submit">Submit</button>
+    </form>
+    <p id="imp-msg" class="msg" role="status"></p>
+    <article id="imp-view" class="sheet" hidden></article>
+    <h2>Requests <span id="imp-count" class="badge">0</span></h2>
+    <p id="imp-note" class="small muted"></p>
+    <ul id="imp-list" class="list"></ul>
+  </section>
+
+  <!-- Settings: the desktop's AI-model and address settings (never keys or tokens) -->
+  <section id="v-settings" class="view" hidden>
+    <div class="row head"><button type="button" class="ghost js-back" aria-label="Back">&lsaquo; Back</button><h1 class="grow">Settings</h1>
+      <button id="set-reload" type="button" class="ghost">Reload</button></div>
+    <p id="set-msg" class="msg" role="status"></p>
+    <div id="set-body"></div>
+  </section>
+
+  <!-- notes & memory -->
+  <section id="v-notes" class="view" hidden>
+    <div class="seg wide" role="tablist">
+      <button type="button" data-sub="memories" role="tab">Memories</button>
+      <button type="button" data-sub="notes" role="tab">Notes</button>
+      <button type="button" data-sub="inbox" role="tab">Inbox</button>
+    </div>
+    <form id="notes-form" class="row"><input id="notes-q" type="search" class="grow" placeholder="Search"><button class="ghost" type="submit">Search</button></form>
+    <form id="mem-form" class="row" hidden><input id="mem-new" class="grow" placeholder="Something to remember (private, on your PC)"><button class="ghost" type="submit">Add</button></form>
+    <ul id="notes-list" class="list"></ul>
+    <article id="note-view" class="sheet" hidden></article>
+  </section>
+
+  <!-- more -->
+  <section id="v-more" class="view" hidden>
+    <h1>Connection &amp; sync</h1>
+    <dl class="facts" id="facts"></dl>
+    <button id="sync-now" class="primary" type="button">Sync now</button>
+    <p id="sync-msg" class="msg" role="status"></p>
+    <div class="row"><button type="button" class="ghost grow js-copy">Copy waiting entries</button>
+      <button type="button" class="ghost grow js-export">Save as a file</button></div>
+    <p id="export-msg" class="msg small" role="status"></p>
+    <h2>Devices</h2>
+    <ul id="dev-list" class="list"></ul>
+    <button id="signout" class="danger" type="button">Sign out this phone</button>
+    <h2>Privacy</h2>
+    <ul class="plain small">
+      <li><b>Local (PC)</b> chats are answered by the model on your PC. They are never sent to a cloud AI, and Jarvis never switches to the cloud by itself.</li>
+      <li><b>Cloud</b> is used only when you pick it. A private local conversation is not handed to it.</li>
+      <li>Phone captures are private: filed on your PC without any cloud AI or OpenRouter, whether they were written online or offline.</li>
+      <li>Things waiting to sync sit in this browser's storage. It isn't encrypted: anyone using this phone unlocked could read them. A screen lock helps.</li>
+      <li>Jarvis has no microphone button here. Your keyboard's dictation (Gboard, iOS) may send audio to Google or Apple; on iPhone, on-device dictation can be turned on in Settings.</li>
+      <li>Chat replies and notes are not kept in this app's offline copy; only the app itself is.</li>
+    </ul>
+    <p class="small muted" id="app-version"></p>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Sections">
+  <button type="button" data-view="capture">Capture</button>
+  <button type="button" data-view="tasks">Tasks</button>
+  <button type="button" data-view="chat">Chat</button>
+  <button type="button" data-view="notes">Memories</button>
+  <button type="button" data-view="more">Sync<span id="more-badge" class="tab-badge" hidden></span></button>
+</nav>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

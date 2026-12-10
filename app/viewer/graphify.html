@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis — Knowledge Maps</title>
+<style>html, body { margin: 0; background: #000; }</style>
+<script>
+// Knowledge maps now open inside Jarvis itself (/?map=<dataset>, viewer/maps.js),
+// with the whole page around them. This address is kept so old links still work.
+const q = new URLSearchParams(location.search);
+const name = q.get('dataset') || '';
+q.delete('dataset'); q.set('map', name);
+location.replace('/?' + q.toString());
+</script>
+</head>
+<body></body>
+</html>
